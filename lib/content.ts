@@ -303,17 +303,14 @@ export const internships = {
     "Elevate HQ offers structured, supervised internships for school students, psychology undergraduates, postgraduates and early-career professionals. Whether you are exploring psychology for the first time or completing academic requirements, our programmes help you move from textbook theory to real-world understanding.",
   whoFor: [
     {
-      icon: "school",
       title: "School students (Grades 9–12)",
       body: "Explore psychology early, build a strong profile for university applications abroad, and discover whether this field is right for you.",
     },
     {
-      icon: "students",
       title: "Undergraduate psychology students",
       body: "Fulfil internship requirements while gaining practical exposure under professional supervision.",
     },
     {
-      icon: "award",
       title: "Postgraduate students and budding psychologists",
       body: "Deepen your skills in assessment, counselling and case work before entering the profession.",
     },
@@ -387,11 +384,11 @@ export const internships = {
     ],
   },
   steps: [
-    { title: "Apply", body: "Fill in the form below." },
-    { title: "Connect", body: "Our team contacts you to discuss your goals and a suitable track." },
-    { title: "Enrol", body: "Confirm your dates and format." },
-    { title: "Learn", body: "Begin your supervised internship." },
-    { title: "Complete", body: "Receive your certificate and feedback." },
+    { title: "Apply", body: "Fill in the form below" },
+    { title: "Connect", body: "Our team contacts you to discuss your goals and a suitable track" },
+    { title: "Enrol", body: "Confirm your dates and format" },
+    { title: "Learn", body: "Begin your supervised internship" },
+    { title: "Complete", body: "Receive your certificate and feedback" },
   ],
   /** Matches an option in enquiryTopics, so the forms and buttons pre-select it. */
   topic: "Internship enquiry",

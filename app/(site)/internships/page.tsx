@@ -31,13 +31,11 @@ export default function InternshipsPage() {
       {/* Who can apply */}
       <section className="mx-auto max-w-6xl px-6 py-16 lg:py-20">
         <SectionHeading kicker="Who can apply" title="From Grade 9 to your first years in practice" center />
-        <Stagger as="ul" className="mt-10 grid gap-5 md:grid-cols-3">
+        {/* Plain columns divided by hairlines, not cards: the tracks below are the cards on this page */}
+        <Stagger as="ul" className="mt-10 grid divide-y divide-line border-y border-line md:grid-cols-3 md:divide-x md:divide-y-0">
           {i.whoFor.map((w) => (
-            <StaggerItem key={w.title} className="card p-6 md:p-8">
-              <span className="icon-badge">
-                <Icon name={w.icon} />
-              </span>
-              <h3 className="mt-5 font-serif text-xl leading-snug">{w.title}</h3>
+            <StaggerItem key={w.title} className="py-6 md:px-8 md:py-8 md:first:pl-0 md:last:pr-0">
+              <h3 className="font-serif text-xl leading-snug">{w.title}</h3>
               <p className="mt-2 leading-relaxed text-navy/80">{w.body}</p>
             </StaggerItem>
           ))}
@@ -72,31 +70,20 @@ export default function InternshipsPage() {
       <section id="tracks" className="mx-auto max-w-6xl scroll-mt-28 px-6 py-16 lg:py-20">
         <SectionHeading kicker="Our internship tracks" title="Three tracks, one for each stage" center />
         <Stagger as="ol" className="mt-10 grid gap-5 lg:grid-cols-3">
+          {/* All three alike: none is a recommended track. The navy moment on this page is the abroad card. */}
           {i.tracks.map((t, n) => (
-            <StaggerItem
-              key={t.name}
-              className={`flex flex-col rounded-xl p-6 md:p-8 ${
-                n === 1 ? "speckle relative overflow-hidden bg-navy text-white" : "card"
-              }`}
-            >
-              <span className={`font-serif text-4xl font-semibold ${n === 1 ? "text-white/20" : "text-navy/15"}`}>
-                {String(n + 1).padStart(2, "0")}
-              </span>
-              <p className={`kicker mt-4 ${n === 1 ? "text-gold" : "text-brass"}`}>{t.audience}</p>
-              <h3 className={`mt-1 font-serif text-2xl leading-snug ${n === 1 ? "text-white" : ""}`}>{t.name}</h3>
+            <StaggerItem key={t.name} className="card flex flex-col p-6 md:p-8">
+              <span className="font-serif text-4xl font-semibold text-navy/15">{String(n + 1).padStart(2, "0")}</span>
+              <p className="kicker mt-4 text-brass">{t.audience}</p>
+              <h3 className="mt-1 font-serif text-2xl leading-snug">{t.name}</h3>
               <ul className="mt-4 flex flex-wrap gap-2">
                 {[t.duration, t.format].filter(Boolean).map((tag) => (
-                  <li
-                    key={tag}
-                    className={`rounded-full px-3 py-1 text-sm font-medium ${
-                      n === 1 ? "bg-white/10 text-white" : "bg-mist text-navy"
-                    }`}
-                  >
+                  <li key={tag} className="rounded-full bg-mist px-3 py-1 text-sm font-medium text-navy">
                     {tag}
                   </li>
                 ))}
               </ul>
-              <p className={`mt-4 leading-relaxed ${n === 1 ? "text-white/80" : "text-navy/80"}`}>{t.body}</p>
+              <p className="mt-4 leading-relaxed text-navy/80">{t.body}</p>
             </StaggerItem>
           ))}
         </Stagger>

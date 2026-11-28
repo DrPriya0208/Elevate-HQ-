@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, type RefObject } from "react";
+import { useEffect, type RefObject } from "react";
 
 /**
  * Ported from reference/elevatehq-mind-of-light-v2-veins-7s-compact.html (the <script> IIFE).
@@ -8,12 +8,11 @@ import { useEffect, useLayoutEffect, type RefObject } from "react";
  * component renders nothing itself - MindOfLightHero already renders the canvas, badge
  * slot, logo and Skip button; this just drives them via the refs it's given. What's new
  * for production: data is fetched from /public/mind-of-light instead of being inlined,
- * the timeline can warm-start at the formed state for a repeat visit, rendering pauses
+ * the full story plays on every visit and refresh (the owners' choice, Nov 2026), rendering pauses
  * off-screen/off-tab, dpr runs at full device sharpness (up to 3x) and steps down to 1.5x if the
  * first frames are slow, and resize is debounced.
  */
 
-const INTRO_SEEN_KEY = "ehq-mind-intro-seen";
 const FORM_TIME = 7.0; // seconds into the story at which the logo has fully re-formed
 const AMBIENT_DURATION = 20; // seconds of twinkle/sway/spin/shimmer after the logo forms, before it settles still
 
@@ -28,29 +27,7 @@ type MindOfLightProps = {
   badgeBtnRef: RefObject<HTMLButtonElement | null>;
 };
 
-function sawIntroThisSession() {
-  try {
-    return sessionStorage.getItem(INTRO_SEEN_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
 export default function MindOfLight({ heroRef, canvasRef, slotRef, stageRef, skipRef, badgeBtnRef }: MindOfLightProps) {
-  // Runs before paint so a warm (same-session) revisit never flashes the "wait" state.
-  useLayoutEffect(() => {
-    if (!sawIntroThisSession()) return;
-    const stage = stageRef.current;
-    const skip = skipRef.current;
-    const badgeBtn = badgeBtnRef.current;
-    if (stage) {
-      stage.classList.remove("wait");
-      stage.classList.add("formed", "instant");
-    }
-    if (skip) skip.classList.add("gone");
-    if (badgeBtn) badgeBtn.classList.add("replayable");
-  }, [stageRef, skipRef, badgeBtnRef]);
-
   useEffect(() => {
     const hero = heroRef.current;
     const canvas = canvasRef.current;
@@ -408,10 +385,6 @@ export default function MindOfLight({ heroRef, canvasRef, slotRef, stageRef, ski
         return new Float32Array(m.map((v) => v * scale));
       }
 
-      // Warm start: this browser session has already seen the full story, so land on
-      // the finished logo straight away with the shimmer already playing.
-      const sawIntro = sawIntroThisSession();
-
       /* ---------- logo targets from the real artwork ---------- */
       const img = new Image();
       img.onload = () => {
@@ -440,12 +413,7 @@ export default function MindOfLight({ heroRef, canvasRef, slotRef, stageRef, ski
         gl.bindBuffer(gl.ARRAY_BUFFER, B_.aR);
         gl.bufferData(gl.ARRAY_BUFFER, aR, gl.STATIC_DRAW);
         layout();
-        if (sawIntro) {
-          beginTimeline(FORM_TIME);
-          form(true);
-        } else {
-          beginTimeline(0);
-        }
+        beginTimeline(0);
       };
       img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(SAMPLE);
 
@@ -518,11 +486,6 @@ export default function MindOfLight({ heroRef, canvasRef, slotRef, stageRef, ski
         stage.classList.add("formed");
         skipBtn!.classList.add("gone");
         badgeBtn!.classList.add("replayable");
-        try {
-          sessionStorage.setItem(INTRO_SEEN_KEY, "1");
-        } catch {
-          /* private browsing / storage disabled: not fatal */
-        }
         const trigger = () =>
           shine.forEach((a) => {
             try {

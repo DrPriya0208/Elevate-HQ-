@@ -30,7 +30,8 @@ export default function Footer() {
 
         <div>
           <p className="kicker text-gold">Pages</p>
-          <ul className="mt-3 text-sm md:mt-5 md:space-y-3">
+          {/* Two columns on phones, so the short links don't leave the right half of the footer empty */}
+          <ul className="mt-3 grid grid-cols-2 gap-x-6 text-sm md:mt-5 md:grid-cols-1 md:gap-y-3">
             {pages.map((p) => (
               <li key={p.href}>
                 <Link

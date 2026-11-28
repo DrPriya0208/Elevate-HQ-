@@ -292,7 +292,31 @@ export const services: Service[] = [
   },
 ];
 
-export const enquiryTopics = [...services.map((s) => s.topic), "Something else"];
+/* ---------- Internships (About page) ---------- */
+
+// Deliberately general until Priya confirms the details (paid or unpaid, duration, online or in person,
+// certificate). Add those here once decided; the About page shows whatever this object holds.
+export const internships = {
+  kicker: "Internships",
+  title: "Learn psychology in practice",
+  intro:
+    "We welcome enquiries from psychology students and recent graduates who want to see how psychology is applied with individuals, schools and workplaces.",
+  whoFor: ["Undergraduate psychology students", "Postgraduate psychology students", "Recent psychology graduates"],
+  steps: [
+    "Send us an enquiry with “Internship enquiry” selected.",
+    "Tell us your course, your year and the areas of psychology that interest you.",
+    "We will reply with any current opportunities and the next steps.",
+  ],
+  /** Matches an option in enquiryTopics, so the button pre-fills the contact form. */
+  topic: "Internship enquiry",
+  button: "Ask about internships",
+  /** The short version on the Services page, which links to the full section on About. */
+  teaserTitle: "Studying psychology?",
+  teaser: "We welcome internship enquiries from psychology students and recent graduates.",
+  teaserLink: "Who can apply",
+};
+
+export const enquiryTopics = [...services.map((s) => s.topic), internships.topic, "Something else"];
 
 /* ---------- About ---------- */
 

@@ -7,6 +7,7 @@ import { AuthError } from "next-auth";
 import { z } from "zod";
 import { auth, signIn } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { internships } from "@/lib/content";
 import { clientIp, passedHumanCheck, underLimit } from "@/lib/protection";
 import { cleanHtml } from "@/lib/sanitize";
 import { isFounderKey } from "@/lib/founders";
@@ -334,7 +335,7 @@ async function sendEnquiryEmail(e: z.infer<typeof enquirySchema>, preferredMembe
         from: process.env.CONTACT_FROM_EMAIL || "Elevate HQ <onboarding@resend.dev>",
         to: [to],
         reply_to: e.email,
-        subject: `New enquiry from ${e.name}`,
+        subject: `${e.interest === internships.topic ? "New internship application" : "New enquiry"} from ${e.name}`,
         text: `Name: ${e.name}\nEmail: ${e.email}\nPhone: ${e.phone || "-"}\nOrganization: ${e.organisation || "-"}\nInterested in: ${e.interest}\nWould like to speak with: ${preferredMember ?? "No preference"}\n\n${e.message}`,
       }),
     });

@@ -3,20 +3,38 @@ import DeleteButton from "@/app/admin/DeleteButton";
 import { deleteEnquiry, deletePost } from "@/lib/actions";
 import { prisma } from "@/lib/prisma";
 import { formatDate } from "@/lib/text";
+import { internships } from "@/lib/content";
 
 const ENQUIRIES_PER_PAGE = 20;
 
-type Props = { searchParams: Promise<{ page?: string }> };
+// Enquiry filter tabs. Internship applications are enquiries whose topic is the internship topic.
+const FILTERS = {
+  all: { label: "All", where: {} },
+  internships: { label: "Internship applications", where: { interest: internships.topic } },
+  other: { label: "Other enquiries", where: { interest: { not: internships.topic } } },
+} as const;
+type Filter = keyof typeof FILTERS;
+
+type Props = { searchParams: Promise<{ page?: string; show?: string }> };
 
 export default async function AdminDashboard({ searchParams }: Props) {
-  const { page: pageParam } = await searchParams;
-  const enquiryTotal = await prisma.enquiry.count();
+  const { page: pageParam, show: showParam } = await searchParams;
+  const show: Filter = showParam && showParam in FILTERS ? (showParam as Filter) : "all";
+  const where = FILTERS[show].where;
+  const counts = Object.fromEntries(
+    await Promise.all(
+      (Object.keys(FILTERS) as Filter[]).map(async (f) => [f, await prisma.enquiry.count({ where: FILTERS[f].where })] as const),
+    ),
+  ) as Record<Filter, number>;
+  const enquiryTotal = counts[show];
   const pageCount = Math.max(1, Math.ceil(enquiryTotal / ENQUIRIES_PER_PAGE));
   const page = Math.min(pageCount, Math.max(1, Number.parseInt(pageParam ?? "1", 10) || 1));
+  const pageHref = (p: number) => `/admin?${show === "all" ? "" : `show=${show}&`}page=${p}#enquiries`;
 
   const [posts, enquiries, pendingReviews] = await Promise.all([
     prisma.post.findMany({ orderBy: { createdAt: "desc" } }),
     prisma.enquiry.findMany({
+      where,
       orderBy: { createdAt: "desc" },
       skip: (page - 1) * ENQUIRIES_PER_PAGE,
       take: ENQUIRIES_PER_PAGE,
@@ -84,16 +102,41 @@ export default async function AdminDashboard({ searchParams }: Props) {
             </p>
           )}
         </div>
+
+        <nav aria-label="Filter enquiries" className="mt-5 flex flex-wrap gap-2">
+          {(Object.keys(FILTERS) as Filter[]).map((f) => (
+            <Link
+              key={f}
+              href={f === "all" ? "/admin#enquiries" : `/admin?show=${f}#enquiries`}
+              aria-current={f === show ? "page" : undefined}
+              className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${
+                f === show ? "border-navy bg-navy text-white" : "border-line bg-white text-navy hover:border-brass"
+              }`}
+            >
+              {FILTERS[f].label} ({counts[f]})
+            </Link>
+          ))}
+        </nav>
+
         {enquiries.length === 0 ? (
           <p className="mt-6 rounded-md border border-line bg-white p-6 text-slate">
-            No enquiries yet. Messages sent from the contact page appear here.
+            {show === "internships"
+              ? "No internship applications yet. Applications sent from the Internships page appear here."
+              : show === "other"
+                ? "No other enquiries yet."
+                : "No enquiries yet. Messages sent from the contact page appear here."}
           </p>
         ) : (
           <ul className="mt-6 divide-y divide-line rounded-md border border-line bg-white">
             {enquiries.map((e) => (
               <li key={e.id} className="px-5 py-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="font-semibold">{e.name}</p>
+                  <p className="flex items-center gap-2 font-semibold">
+                    {e.name}
+                    {e.interest === internships.topic && (
+                      <span className="rounded-full bg-gold/25 px-2.5 py-0.5 text-xs font-semibold text-navy">Internship</span>
+                    )}
+                  </p>
                   <div className="flex items-baseline gap-5">
                     <p className="text-sm text-slate">
                       {new Date(e.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" })}
@@ -122,7 +165,7 @@ export default async function AdminDashboard({ searchParams }: Props) {
         {pageCount > 1 && (
           <nav aria-label="Enquiry pages" className="mt-6 flex flex-wrap items-center justify-between gap-4">
             {page > 1 ? (
-              <Link href={`/admin?page=${page - 1}#enquiries`} className="btn border border-line bg-white text-navy hover:border-brass">
+              <Link href={pageHref(page - 1)} className="btn border border-line bg-white text-navy hover:border-brass">
                 Newer
               </Link>
             ) : (
@@ -132,7 +175,7 @@ export default async function AdminDashboard({ searchParams }: Props) {
               Page {page} of {pageCount}
             </p>
             {page < pageCount ? (
-              <Link href={`/admin?page=${page + 1}#enquiries`} className="btn border border-line bg-white text-navy hover:border-brass">
+              <Link href={pageHref(page + 1)} className="btn border border-line bg-white text-navy hover:border-brass">
                 Older
               </Link>
             ) : (

@@ -110,7 +110,8 @@ export function ScaleIn({ children, className }: ScaleInProps) {
   const ref = useRef<HTMLSpanElement>(null);
   useReveal(ref);
   return (
-    <span ref={ref} className={`reveal-scale ${className ?? ""}`}>
+    // A transform needs a non-inline box: inline-block unless the caller gives its own display (e.g. flex)
+    <span ref={ref} className={`reveal-scale ${className ?? "inline-block"}`}>
       {children}
     </span>
   );

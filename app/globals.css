@@ -250,8 +250,9 @@
   opacity: 0;
   transform: translateY(16px);
 }
+/* No display rule here: ScaleIn sets its own (inline-block by default, or e.g. flex for a centred icon),
+   and forcing inline-block while pending un-centred the services icons until the reveal finished. */
 .reveal-pending.reveal-scale {
-  display: inline-block;
   opacity: 0;
   transform: scale(0.7);
 }

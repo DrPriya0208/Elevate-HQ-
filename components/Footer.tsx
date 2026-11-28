@@ -7,6 +7,7 @@ import { site, socials } from "@/lib/content";
 const pages = [
   { href: "/about", label: "About" },
   { href: "/services", label: "Services" },
+  { href: "/internships", label: "Internships" },
   { href: "/blog", label: "Blog" },
   { href: "/reviews", label: "Reviews" },
   { href: "/contact", label: "Contact" },

@@ -9,8 +9,8 @@ import SectionHeading from "@/components/SectionHeading";
 import { Icon } from "@/components/icons";
 import { FadeIn, Stagger, StaggerItem } from "@/components/motion";
 import CoverImage from "@/components/CoverImage";
-import Link from "next/link";
-import { about, coFounder as coFounderText, founder as founderText, internships, values } from "@/lib/content";
+import InternshipsTeaser from "@/components/InternshipsTeaser";
+import { about, coFounder as coFounderText, founder as founderText, values } from "@/lib/content";
 import { getFounders, type Founder } from "@/lib/founders";
 
 export const metadata: Metadata = pageMetadata({
@@ -222,52 +222,10 @@ export default async function AboutPage() {
         )}
       </section>
 
-      {/* Internships: general enquiries only until the programme details are confirmed (lib/content.ts) */}
-      <section id="internships" className="scroll-mt-28 bg-white">
-        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-16 lg:grid-cols-[0.75fr_1.25fr] lg:items-center lg:py-20">
-          <div>
-            <SectionHeading kicker={internships.kicker} title={internships.title} intro={internships.intro} />
-            <FadeIn delay={0.1}>
-              <Link href={`/contact?topic=${encodeURIComponent(internships.topic)}`} className="btn btn-navy mt-8">
-                {internships.button}
-              </Link>
-            </FadeIn>
-          </div>
-
-          <FadeIn delay={0.1} className="card grid gap-8 p-8 sm:grid-cols-2 md:p-10">
-            <div>
-              <span className="icon-badge">
-                <Icon name="students" />
-              </span>
-              <p className="kicker mt-6 text-brass">Who can apply</p>
-              <ul className="mt-4 space-y-2.5">
-                {internships.whoFor.map((w) => (
-                  <li key={w} className="flex gap-3 leading-relaxed text-navy/85">
-                    <span aria-hidden className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brass" />
-                    {w}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <span className="icon-badge">
-                <Icon name="pencil" />
-              </span>
-              <p className="kicker mt-6 text-brass">How to apply</p>
-              <ol className="mt-4 space-y-3">
-                {internships.steps.map((step, n) => (
-                  <li key={step} className="flex gap-3 leading-relaxed text-navy/85">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-brass/40 text-xs font-semibold text-brass">
-                      {n + 1}
-                    </span>
-                    {step}
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </FadeIn>
-        </div>
-      </section>
+      {/* Internships: short pointer, full details on /internships */}
+      <div className="bg-white">
+        <InternshipsTeaser className="mx-auto max-w-6xl px-6 py-16 lg:py-20" />
+      </div>
 
       <CtaBand />
     </>

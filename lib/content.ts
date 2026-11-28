@@ -292,28 +292,115 @@ export const services: Service[] = [
   },
 ];
 
-/* ---------- Internships (About page) ---------- */
+/* ---------- Internships (/internships, with short teasers on About and Services) ---------- */
 
-// Deliberately general until Priya confirms the details (paid or unpaid, duration, online or in person,
-// certificate). Add those here once decided; the About page shows whatever this object holds.
+// Wording supplied by Elevate HQ (Nov 2026), edited only for the site's style: sentence-case headings,
+// British spelling ("programmes"). Durations, tracks and outcomes are theirs; change them here.
 export const internships = {
   kicker: "Internships",
-  title: "Learn psychology in practice",
+  title: "Learn psychology by practising it",
   intro:
-    "We welcome enquiries from psychology students and recent graduates who want to see how psychology is applied with individuals, schools and workplaces.",
-  whoFor: ["Undergraduate psychology students", "Postgraduate psychology students", "Recent psychology graduates"],
-  steps: [
-    "Send us an enquiry with “Internship enquiry” selected.",
-    "Tell us your course, your year and the areas of psychology that interest you.",
-    "We will reply with any current opportunities and the next steps.",
+    "Elevate HQ offers structured, supervised internships for school students, psychology undergraduates, postgraduates and early-career professionals. Whether you are exploring psychology for the first time or completing academic requirements, our programmes help you move from textbook theory to real-world understanding.",
+  whoFor: [
+    {
+      icon: "school",
+      title: "School students (Grades 9–12)",
+      body: "Explore psychology early, build a strong profile for university applications abroad, and discover whether this field is right for you.",
+    },
+    {
+      icon: "students",
+      title: "Undergraduate psychology students",
+      body: "Fulfil internship requirements while gaining practical exposure under professional supervision.",
+    },
+    {
+      icon: "award",
+      title: "Postgraduate students and budding psychologists",
+      body: "Deepen your skills in assessment, counselling and case work before entering the profession.",
+    },
   ],
-  /** Matches an option in enquiryTopics, so the button pre-fills the contact form. */
+  learn: [
+    {
+      icon: "psychometric",
+      title: "Psychometric assessments",
+      body: "Hands-on training in administering, scoring and interpreting assessments, and writing professional reports.",
+    },
+    {
+      icon: "counselling",
+      title: "Counselling foundations",
+      body: "Orientation and mock sessions in Psychological First Aid, basic counselling skills and introductory therapeutic approaches.",
+    },
+    {
+      icon: "eye",
+      title: "Observation and case discussion",
+      body: "Observe clinical and organisational interviews, followed by guided discussion with practising psychologists.",
+    },
+    {
+      icon: "training",
+      title: "Workshops and programmes",
+      body: "Opportunities to take part in events and workshops organised by Elevate HQ.",
+    },
+    {
+      icon: "lock",
+      title: "Professional ethics",
+      body: "Confidentiality, boundaries and responsible practice.",
+    },
+  ],
+  tracks: [
+    {
+      name: "Foundation Track",
+      audience: "School students",
+      duration: "2–4 weeks",
+      format: "Online or offline",
+      body: "An introduction to psychology: how the mind works, careers in the field, basic assessments and mini projects. Ideal for students planning to apply to universities in India or abroad.",
+    },
+    {
+      name: "Professional Training Track",
+      audience: "UG and PG students",
+      duration: "4–12 weeks",
+      format: "Offline",
+      body: "Supervised practical exposure to assessments, observations, case discussions and report writing, aligned with academic internship requirements.",
+    },
+    {
+      name: "Advanced Practice Track",
+      audience: "Budding psychologists",
+      duration: "Customised",
+      format: null,
+      body: "Deeper involvement in case work, supervision sessions and programme delivery for those preparing to enter practice.",
+    },
+  ],
+  why: [
+    "Mentorship from practising psychologists",
+    "Small batches for personal attention",
+    "Real-world, practical learning rather than theory alone",
+    "Internship completion certificate",
+    "Letter of recommendation for outstanding performers",
+    "Flexible formats to suit school and college schedules",
+  ],
+  abroad: {
+    title: "Benefits for school students applying abroad",
+    intro: "Universities abroad value early, meaningful exposure to a field. This internship gives students:",
+    points: [
+      "A verified certificate of completion",
+      "A project or reflective portfolio to showcase",
+      "Real material for personal statements and interviews",
+      "Clarity before committing to a psychology degree",
+    ],
+  },
+  steps: [
+    { title: "Apply", body: "Fill in the form below." },
+    { title: "Connect", body: "Our team contacts you to discuss your goals and a suitable track." },
+    { title: "Enrol", body: "Confirm your dates and format." },
+    { title: "Learn", body: "Begin your supervised internship." },
+    { title: "Complete", body: "Receive your certificate and feedback." },
+  ],
+  /** Matches an option in enquiryTopics, so the forms and buttons pre-select it. */
   topic: "Internship enquiry",
-  button: "Ask about internships",
-  /** The short version on the Services page, which links to the full section on About. */
-  teaserTitle: "Studying psychology?",
-  teaser: "We welcome internship enquiries from psychology students and recent graduates.",
-  teaserLink: "Who can apply",
+  button: "Apply for an internship",
+  /** Short teaser used on About and Services, linking to /internships. */
+  teaserTitle: "Studying psychology, or curious about it?",
+  teaser:
+    "Supervised internships for school students, psychology undergraduates, postgraduates and early-career professionals.",
+  teaserLink: "See the internship tracks",
 };
 
 export const enquiryTopics = [...services.map((s) => s.topic), internships.topic, "Something else"];

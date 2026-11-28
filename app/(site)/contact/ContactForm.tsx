@@ -15,9 +15,20 @@ type Props = {
   defaultMember?: string;
   /** Active team members; the "who would you like to speak with" choice shows only when there are some */
   team?: { name: string; role: string }[];
+  /** Wording for other contexts, e.g. the internship application on /internships */
+  organisationLabel?: string;
+  messagePlaceholder?: string;
+  submitLabel?: string;
 };
 
-export default function ContactForm({ defaultTopic, defaultMember, team = [] }: Props) {
+export default function ContactForm({
+  defaultTopic,
+  defaultMember,
+  team = [],
+  organisationLabel = "Organisation (optional)",
+  messagePlaceholder,
+  submitLabel = "Send message",
+}: Props) {
   const [state, action, pending] = useActionState<ContactState, FormData>(submitEnquiry, undefined);
 
   if (state?.ok) {
@@ -95,13 +106,13 @@ export default function ContactForm({ defaultTopic, defaultMember, team = [] }: 
       )}
 
       <div>
-        <label htmlFor="organisation" className="label">Organisation (optional)</label>
+        <label htmlFor="organisation" className="label">{organisationLabel}</label>
         <input id="organisation" name="organisation" type="text" maxLength={120} autoComplete="organization" className="field" />
       </div>
 
       <div>
         <label htmlFor="message" className="label">Message</label>
-        <textarea id="message" name="message" required minLength={10} maxLength={3000} rows={6} className="field" />
+        <textarea id="message" name="message" required minLength={10} maxLength={3000} rows={6} placeholder={messagePlaceholder} className="field" />
       </div>
 
       <Turnstile pending={pending} />
@@ -118,7 +129,7 @@ export default function ContactForm({ defaultTopic, defaultMember, team = [] }: 
         className="btn btn-navy disabled:opacity-60"
         {...tapScale}
       >
-        {pending ? "Sending…" : "Send message"}
+        {pending ? "Sending…" : submitLabel}
       </motion.button>
 
       <p className="text-sm text-slate">

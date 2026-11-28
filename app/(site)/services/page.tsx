@@ -6,7 +6,8 @@ import PageHero from "@/components/PageHero";
 import SectionHeading from "@/components/SectionHeading";
 import { Icon } from "@/components/icons";
 import { FadeIn, RevealText, ScaleIn, Stagger, StaggerItem } from "@/components/motion";
-import { internships, services, whoChoosesUs } from "@/lib/content";
+import InternshipsTeaser from "@/components/InternshipsTeaser";
+import { services, whoChoosesUs } from "@/lib/content";
 
 export const metadata: Metadata = pageMetadata({
   title: "Counselling, PoSH & Assessments in Chennai",
@@ -134,30 +135,7 @@ export default function ServicesPage() {
           </Stagger>
         </section>
 
-        {/* Internships: a short pointer; the full details live on the About page (#internships) */}
-        <FadeIn className="mt-16 lg:mt-20">
-          <section className="card flex flex-col gap-6 p-8 md:flex-row md:items-center md:p-10">
-            <span className="icon-badge">
-              <Icon name="students" />
-            </span>
-            <div className="flex-1">
-              <p className="kicker text-brass">{internships.kicker}</p>
-              <h2 className="mt-1 font-serif text-2xl leading-snug">{internships.teaserTitle}</h2>
-              <p className="mt-2 leading-relaxed text-navy/80">{internships.teaser}</p>
-            </div>
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-              <Link href={`/contact?topic=${encodeURIComponent(internships.topic)}`} className="btn btn-navy">
-                {internships.button}
-              </Link>
-              <Link
-                href="/about#internships"
-                className="text-[0.95rem] font-semibold text-navy underline decoration-brass underline-offset-4 hover:decoration-navy"
-              >
-                {internships.teaserLink}
-              </Link>
-            </div>
-          </section>
-        </FadeIn>
+        <InternshipsTeaser className="mt-16 lg:mt-20" />
       </div>
 
       <CtaBand />

@@ -89,11 +89,22 @@ export default function MindOfLight({ heroRef, canvasRef, slotRef, stageRef, ski
     function init() {
       if (cancelled || !hero || !canvas || !slot || !stage || !skipBtn || !badgeBtn) return;
 
-      // Data Saver on (common on Indian mobile plans): skip the WebGL story and its ~300 KB of data
-      // files, and use the lightweight CSS-drawn logo animation instead.
-      const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+      // Data Saver on (common on Indian mobile plans), a low-memory phone (2 GB or less) or a 2G
+      // connection: skip the WebGL story and its ~300 KB of data files, and use the lightweight
+      // CSS-drawn logo animation instead. deviceMemory and effectiveType exist only in Chromium
+      // browsers; elsewhere they are undefined and the full animation runs. 3G is deliberately not a
+      // trigger: many Indian 4G connections report it.
+      const nav = navigator as Navigator & {
+        connection?: { saveData?: boolean; effectiveType?: string };
+        deviceMemory?: number;
+      };
+      const lightweight =
+        nav.connection?.saveData === true ||
+        (typeof nav.deviceMemory === "number" && nav.deviceMemory <= 2) ||
+        nav.connection?.effectiveType === "slow-2g" ||
+        nav.connection?.effectiveType === "2g";
 
-      const gl = saveData
+      const gl = lightweight
         ? null
         : canvas.getContext("webgl", {
             premultipliedAlpha: true,

@@ -49,8 +49,10 @@ export default function ServicesPage() {
         <div className="mt-16 space-y-8 lg:mt-20">
           {services.map((s, i) => (
             <section key={s.slug} id={s.slug} className="card scroll-mt-28 overflow-clip">
-              <div className="grid lg:grid-cols-[0.8fr_1.2fr]">
-                <div className="speckle relative bg-navy p-8 text-white md:p-10">
+              {/* Every second card puts the navy intro on the right, so the long page zigzags instead of
+                  repeating one layout. Only the visual order changes: the intro stays first for phones and screen readers. */}
+              <div className={`grid ${i % 2 ? "lg:grid-cols-[1.2fr_0.8fr]" : "lg:grid-cols-[0.8fr_1.2fr]"}`}>
+                <div className={`speckle relative bg-navy p-8 text-white md:p-10 ${i % 2 ? "lg:order-2" : ""}`}>
                   {/* Sticky on desktop, so the intro stays beside a long list instead of leaving an empty navy column */}
                   <div className="relative lg:sticky lg:top-28">
                     <div className="flex items-center gap-4">

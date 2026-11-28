@@ -321,7 +321,6 @@ export default function MindOfLight({ heroRef, canvasRef, slotRef, stageRef, ski
       const FOV = 0.785;
       const proj = new Float32Array(16);
       let bc = [0, 0, -D];
-      let gc = [0, 0, -7];
       let bscale = 1;
       let dpr = 1;
       // Pixel-density ceiling. Starts at 3 so 3x phones and 2x laptops get a crisp animation;
@@ -366,7 +365,6 @@ export default function MindOfLight({ heroRef, canvasRef, slotRef, stageRef, ski
         const wy = -((cy / H) * 2 - 1) * halfH;
         const ww = (sr.width / W) * 2 * halfW;
         bc = [wx, wy, -D];
-        gc = [wx, wy, -7.0];
         bscale = ww * 0.74;
         aStartScale = ww * 0.78;
         if (targets) {

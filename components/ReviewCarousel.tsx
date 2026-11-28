@@ -50,14 +50,17 @@ export default function ReviewCarousel({ reviews }: { reviews: CarouselReview[] 
   };
 
   // Keep the scroll position inside the first copy so both directions can loop
-  const normalise = (track: HTMLElement, step: number) => {
-    const set = step * n;
-    let cur = track.scrollLeft;
-    if (cur >= set) cur -= set;
-    if (cur < step) cur += set;
-    track.scrollLeft = cur;
-    return cur;
-  };
+  const normalise = useCallback(
+    (track: HTMLElement, step: number) => {
+      const set = step * n;
+      let cur = track.scrollLeft;
+      if (cur >= set) cur -= set;
+      if (cur < step) cur += set;
+      track.scrollLeft = cur;
+      return cur;
+    },
+    [n],
+  );
 
   const goTo = useCallback(
     (i: number) => {
@@ -68,7 +71,7 @@ export default function ReviewCarousel({ reviews }: { reviews: CarouselReview[] 
       const base = cur >= step * n ? step * n : 0;
       track.scrollTo({ left: base + i * step, behavior: "smooth" });
     },
-    [n],
+    [n, normalise],
   );
 
   useEffect(() => {

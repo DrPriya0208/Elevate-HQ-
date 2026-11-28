@@ -1,7 +1,6 @@
 // One-time setup for the admin authenticator app.  Usage: npm run totp-setup
 // Prints a new secret and saves a QR code to scan with Google Authenticator, Microsoft
 // Authenticator or Authy. Running it again makes a NEW secret: the old app entry stops working.
-import { writeFileSync } from "node:fs";
 import * as OTPAuth from "otpauth";
 import QRCode from "qrcode";
 

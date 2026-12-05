@@ -1,24 +1,28 @@
-import Image from "next/image";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { emailCodeAvailable } from "@/lib/twoFactor";
+import AuthCard from "../AuthCard";
 import LoginForm from "./LoginForm";
 
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ reset?: string }> }) {
   const session = await auth();
   if (session?.user) redirect("/admin");
+  const { reset } = await searchParams;
 
   return (
-    <div className="speckle flex min-h-screen items-center justify-center bg-navy px-6 py-12">
-      <div className="w-full max-w-sm rounded-lg bg-mist p-8 shadow-xl">
-        <div className="flex flex-col items-center text-center">
-          <Image src="/elevatehq-logo-dark-playfair-1024.png" alt="" width={72} height={72} />
-          <h1 className="mt-4 font-serif text-2xl">Admin sign in</h1>
-        </div>
-        <div className="mt-8">
-          <LoginForm emailCodes={emailCodeAvailable()} />
-        </div>
-      </div>
-    </div>
+    <AuthCard title="Admin sign in">
+      {reset === "1" && (
+        <p role="status" className="mb-5 rounded-md border border-gold bg-white px-4 py-3 text-sm text-ink">
+          Your password has been changed. Sign in with the new one.
+        </p>
+      )}
+      <LoginForm emailCodes={emailCodeAvailable()} />
+      <p className="mt-5 text-center text-sm">
+        <Link href="/admin/forgot" className="text-slate underline underline-offset-4 hover:text-navy">
+          Forgot password?
+        </Link>
+      </p>
+    </AuthCard>
   );
 }

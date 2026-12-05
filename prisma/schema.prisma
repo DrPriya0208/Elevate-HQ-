@@ -79,6 +79,15 @@ model FounderProfile {
   updatedAt      DateTime @updatedAt
 }
 
+/// The admin password after a reset through /admin/forgot. While a row exists for ADMIN_EMAIL its hash
+/// is used instead of ADMIN_PASSWORD_HASH_B64; delete the row to go back to the password in the env.
+model AdminCredential {
+  email        String   @id
+  /// bcrypt hash
+  passwordHash String
+  updatedAt    DateTime @updatedAt
+}
+
 enum ReviewStatus {
   PENDING
   APPROVED

@@ -39,6 +39,8 @@ const limits = {
   loginEmail: limiter("login-email", 20, "1 h"),
   // Emailed sign-in codes: enough for a slow inbox, not enough to flood it.
   loginEmailCode: limiter("login-email-code", 3, "15 m"),
+  // "Forgot password" links: a couple of retries for a slow inbox, no more.
+  passwordReset: limiter("password-reset", 3, "15 m"),
 };
 
 export type LimitName = keyof typeof limits;

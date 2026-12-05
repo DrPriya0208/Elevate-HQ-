@@ -7,7 +7,8 @@ export default {
   callbacks: {
     authorized({ auth, request: { nextUrl } }) {
       const path = nextUrl.pathname;
-      if (path === "/admin/login") return true;
+      // Signed-out pages: sign in, and the forgotten-password pair
+      if (path === "/admin/login" || path === "/admin/forgot" || path === "/admin/reset") return true;
       if (path.startsWith("/admin")) return !!auth?.user;
       return true;
     },

@@ -1,6 +1,7 @@
 import { createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import bcrypt from "bcryptjs";
 import * as OTPAuth from "otpauth";
+import { prisma } from "@/lib/prisma";
 
 /*
  * Admin sign-in helpers: the password check and the second step (two-factor).
@@ -10,6 +11,9 @@ import * as OTPAuth from "otpauth";
  * then enter either the 6-digit code from an authenticator app, or a code emailed to ADMIN_EMAIL.
  * The emailed code is never stored: only an HMAC of it travels inside the signed ticket.
  * Delete ADMIN_TOTP_SECRET to switch two-factor off (emergency recovery).
+ *
+ * Forgotten password: /admin/forgot emails a reset link to ADMIN_RECOVERY_EMAIL. With two-factor on,
+ * the reset also needs the authenticator app code, so a stolen mailbox alone cannot take over.
  */
 
 export const TICKET_COOKIE = "ehq-2fa";
@@ -33,16 +37,80 @@ function safeEqual(a: string, b: string): boolean {
 
 /* ---------- password ---------- */
 
+const adminEmail = () => process.env.ADMIN_EMAIL?.toLowerCase().trim() || null;
+
+/**
+ * Where sign-in codes and password reset links are emailed. ADMIN_EMAIL is the login name and does
+ * not have to be a real mailbox; ADMIN_RECOVERY_EMAIL is an inbox someone actually reads.
+ */
+export const adminRecoveryEmail = () => process.env.ADMIN_RECOVERY_EMAIL?.trim() || process.env.ADMIN_EMAIL?.trim() || null;
+
+/** The current bcrypt hash: the one saved by a password reset, otherwise ADMIN_PASSWORD_HASH_B64. */
+async function currentPasswordHash(): Promise<string | null> {
+  const email = adminEmail();
+  if (!email) return null;
+  const saved = await prisma.adminCredential.findUnique({ where: { email }, select: { passwordHash: true } });
+  if (saved) return saved.passwordHash;
+  const hashB64 = process.env.ADMIN_PASSWORD_HASH_B64;
+  return hashB64 ? Buffer.from(hashB64, "base64").toString("utf8") : null;
+}
+
 /** The admin user when the email and password match the configured admin, otherwise null. */
 export async function checkAdminPassword(emailInput: unknown, passwordInput: unknown) {
   const email = String(emailInput ?? "").toLowerCase().trim();
   const password = String(passwordInput ?? "");
-  const adminEmail = process.env.ADMIN_EMAIL?.toLowerCase().trim();
-  const hashB64 = process.env.ADMIN_PASSWORD_HASH_B64;
-  if (!adminEmail || !hashB64 || email !== adminEmail) return null;
+  const admin = adminEmail();
+  if (!admin || email !== admin) return null;
 
-  const hash = Buffer.from(hashB64, "base64").toString("utf8");
-  return (await bcrypt.compare(password, hash)) ? { ...ADMIN, email: adminEmail } : null;
+  const hash = await currentPasswordHash();
+  return hash && (await bcrypt.compare(password, hash)) ? { ...ADMIN, email: admin } : null;
+}
+
+export const isAdminEmail = (emailInput: unknown) => {
+  const admin = adminEmail();
+  return Boolean(admin && String(emailInput ?? "").toLowerCase().trim() === admin);
+};
+
+/** bcrypt only reads the first 72 bytes, so longer passwords are refused rather than silently cut. */
+export const PASSWORD_MIN = 12;
+export const PASSWORD_MAX_BYTES = 72;
+
+export async function saveAdminPassword(password: string) {
+  const email = adminEmail();
+  if (!email) throw new Error("ADMIN_EMAIL is not set");
+  const passwordHash = await bcrypt.hash(password, 12);
+  await prisma.adminCredential.upsert({ where: { email }, create: { email, passwordHash }, update: { passwordHash } });
+}
+
+/* ---------- password reset link ---------- */
+
+export const RESET_MINUTES = 30;
+
+type ResetToken = { exp: number; pw: string };
+
+/**
+ * A signed link token, valid for 30 minutes. It carries a fingerprint of the current password hash,
+ * so it stops working as soon as the password changes: each link resets the password once.
+ */
+export async function createResetToken(): Promise<string | null> {
+  const hash = await currentPasswordHash();
+  if (!hash) return null;
+  const token: ResetToken = { exp: Date.now() + RESET_MINUTES * 60_000, pw: hmac(`pw:${hash}`) };
+  const body = Buffer.from(JSON.stringify(token)).toString("base64url");
+  return `${body}.${hmac(`reset:${body}`)}`;
+}
+
+export async function resetTokenIsValid(tokenInput: unknown): Promise<boolean> {
+  const [body, sig] = String(tokenInput ?? "").split(".");
+  if (!body || !sig || !safeEqual(sig, hmac(`reset:${body}`))) return false;
+  try {
+    const token = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as ResetToken;
+    if (typeof token.exp !== "number" || token.exp <= Date.now() || typeof token.pw !== "string") return false;
+    const hash = await currentPasswordHash();
+    return Boolean(hash && safeEqual(token.pw, hmac(`pw:${hash}`)));
+  } catch {
+    return false;
+  }
 }
 
 /* ---------- authenticator app (TOTP) ---------- */
@@ -59,7 +127,7 @@ export function verifyAppCode(code: string): boolean {
 
 /* ---------- emailed code ---------- */
 
-export const emailCodeAvailable = () => Boolean(process.env.RESEND_API_KEY && process.env.ADMIN_EMAIL);
+export const emailCodeAvailable = () => Boolean(process.env.RESEND_API_KEY && adminRecoveryEmail());
 
 export function newEmailCode(): string {
   return String(randomInt(0, 1_000_000)).padStart(6, "0");

@@ -7,7 +7,7 @@ import { AuthError } from "next-auth";
 import { z } from "zod";
 import { auth, signIn } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { internships } from "@/lib/content";
+import { internships, site } from "@/lib/content";
 import { clientIp, passedHumanCheck, underLimit } from "@/lib/protection";
 import { cleanHtml } from "@/lib/sanitize";
 import { isFounderKey } from "@/lib/founders";
@@ -15,16 +15,25 @@ import { getActiveTeam } from "@/lib/team";
 import { deletePhoto } from "@/lib/storage";
 import { makeExcerpt, slugify, stripTags } from "@/lib/text";
 import {
+  PASSWORD_MAX_BYTES,
+  PASSWORD_MIN,
+  RESET_MINUTES,
   TICKET_COOKIE,
   TICKET_MINUTES,
+  adminRecoveryEmail,
   checkAdminPassword,
+  createResetToken,
   createTicket,
   emailCodeAvailable,
+  isAdminEmail,
   newEmailCode,
+  resetTokenIsValid,
+  saveAdminPassword,
   ticketIsValid,
   twoFactorEnabled,
+  verifyAppCode,
 } from "@/lib/twoFactor";
-import type { ContactState, FormState, LoginState, ReviewState } from "@/lib/types";
+import type { ContactState, ForgotState, FormState, LoginState, ReviewState } from "@/lib/types";
 
 /* ---------- helpers ---------- */
 
@@ -120,7 +129,7 @@ async function sendSignInCodeEmail(code: string): Promise<boolean> {
       headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         from: process.env.CONTACT_FROM_EMAIL || "Elevate HQ <onboarding@resend.dev>",
-        to: [process.env.ADMIN_EMAIL],
+        to: [adminRecoveryEmail()],
         subject: `Your Elevate HQ admin sign-in code: ${code}`,
         text:
           `Your sign-in code is ${code}\n\nIt works for ${TICKET_MINUTES} minutes, once.\n\n` +
@@ -201,6 +210,71 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
     if (error instanceof AuthError) return { step: "password", error: "Email or password is incorrect." };
     throw error; // lets the success redirect through
   }
+}
+
+/* ---------- forgotten password ---------- */
+
+/**
+ * Emails a reset link when the typed email is the admin login. The answer is the same either way,
+ * so the form cannot be used to find out which email is the admin. The link goes to
+ * ADMIN_RECOVERY_EMAIL and is built from the site's own address, never from the request.
+ */
+export async function forgotPasswordAction(_prev: ForgotState, formData: FormData): Promise<ForgotState> {
+  const ip = await clientIp();
+  if (!(await underLimit("passwordReset", ip))) {
+    return { error: "Several reset emails have been sent already. Check your inbox and spam folder, or wait 15 minutes." };
+  }
+  if (!(await passedHumanCheck(formData, ip))) return { error: HUMAN_CHECK_FAILED };
+  if (!emailCodeAvailable()) return { error: "Email is not set up on this site yet, so a reset link cannot be sent." };
+
+  if (isAdminEmail(formData.get("email"))) {
+    const token = await createResetToken();
+    if (token) {
+      const link = `${site.url.replace(/\/$/, "")}/admin/reset?token=${encodeURIComponent(token)}`;
+      try {
+        const res = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            from: process.env.CONTACT_FROM_EMAIL || "Elevate HQ <onboarding@resend.dev>",
+            to: [adminRecoveryEmail()],
+            subject: "Reset your Elevate HQ admin password",
+            text:
+              `Someone asked to reset the Elevate HQ admin password.\n\nTo choose a new password, open this link within ${RESET_MINUTES} minutes:\n${link}\n\n` +
+              (twoFactorEnabled() ? "You will also need the 6-digit code from your authenticator app.\n\n" : "") +
+              "The link works once. If you did not ask for this, ignore this email: your password stays the same.",
+          }),
+        });
+        if (!res.ok) console.error("Resend responded with", res.status, await res.text());
+      } catch (err) {
+        console.error("Could not send password reset email", err);
+      }
+    }
+  }
+  return { sent: true };
+}
+
+/** Sets a new admin password from a reset link (plus the authenticator code when two-factor is on). */
+export async function resetPasswordAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const ip = await clientIp();
+  if (!(await underLimit("loginIp", ip))) return { error: TOO_MANY_SIGN_INS };
+
+  if (!(await resetTokenIsValid(formData.get("token")))) {
+    return { error: "This reset link has expired or was already used. Ask for a new one from the sign-in page." };
+  }
+
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
+  if (password.length < PASSWORD_MIN) return { error: `Use at least ${PASSWORD_MIN} characters.` };
+  if (Buffer.byteLength(password, "utf8") > PASSWORD_MAX_BYTES) return { error: "Use a shorter password (up to about 70 characters)." };
+  if (password !== confirm) return { error: "The two passwords do not match." };
+
+  if (twoFactorEnabled() && !verifyAppCode(String(formData.get("code") ?? "").replace(/\s/g, ""))) {
+    return { error: "That authenticator code is not right, or it has expired. Try the latest one." };
+  }
+
+  await saveAdminPassword(password);
+  redirect("/admin/login?reset=1");
 }
 
 /* ---------- blog posts ---------- */
